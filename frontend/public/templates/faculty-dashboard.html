@@ -1,0 +1,97 @@
+<div class="faculty-layout">
+  <!-- Sidebar -->
+  <aside class="faculty-sidebar">
+    <div class="faculty-sidebar-logo">
+      <h2>Faculty Portal</h2>
+    </div>
+    
+    <nav class="faculty-nav">
+      <a href="/faculty" class="faculty-nav-item active" data-nav-item="dashboard">
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <a href="/faculty/attendance" class="faculty-nav-item" data-nav-item="attendance">
+        <i class="fas fa-clipboard-check"></i>
+        Attendance
+      </a>
+      <a href="/faculty/gradebook" class="faculty-nav-item" data-nav-item="gradebook">
+        <i class="fas fa-book-open"></i>
+        Gradebook
+      </a>
+      <a href="/faculty/assignments" class="faculty-nav-item" data-nav-item="assignments">
+        <i class="fas fa-tasks"></i>
+        Assignments
+      </a>
+      <a href="/faculty/resources" class="faculty-nav-item" data-nav-item="resources">
+        <i class="fas fa-file-alt"></i>
+        Resources
+      </a>
+      <a href="/faculty/queries" class="faculty-nav-item" data-nav-item="queries">
+        <i class="fas fa-question-circle"></i>
+        Student Queries
+      </a>
+      <a href="/faculty/announcements" class="faculty-nav-item" data-nav-item="announcements">
+        <i class="fas fa-bullhorn"></i>
+        Announcements
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="faculty-main">
+    <header class="faculty-header">
+      <h1>Faculty Dashboard</h1>
+      <button class="btn btn-secondary" data-logout>Logout</button>
+    </header>
+
+    <div id="announcement-banner-container" class="announcement-banner-wrapper" data-announcement-container="true"></div>
+
+    <!-- Course Selector -->
+    <div class="course-selector">
+      <select id="course-select">
+        <option value="">Select a course...</option>
+      </select>
+    </div>
+
+    <div id="faculty-content">
+      <!-- Dynamic content will be loaded here -->
+      
+      <!-- Quick Actions -->
+      <div class="quick-actions grid">
+        <div class="action-card">
+          <h3>Take Attendance</h3>
+          <p>Mark attendance for today's class</p>
+          <button class="btn btn-primary" data-action="take-attendance">Start</button>
+        </div>
+        
+        <div class="action-card">
+          <h3>Grade Assignments</h3>
+          <p>Review and grade pending submissions</p>
+          <button class="btn btn-primary" data-action="grade-assignments">View</button>
+        </div>
+        
+        <div class="action-card">
+          <h3>Student Queries</h3>
+          <p>Respond to student questions</p>
+          <button class="btn btn-primary" data-action="view-queries">Open</button>
+        </div>
+      </div>
+
+      <!-- Class Schedule -->
+      <div class="schedule-section">
+        <h2>Today's Schedule</h2>
+        <div class="schedule-timeline" id="today-schedule">
+          Loading schedule...
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="recent-activity">
+        <h2>Recent Activity</h2>
+        <div class="activity-list" id="faculty-activity">
+          Loading activity...
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

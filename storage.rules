@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // ===== Helper Functions =====
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return exists(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserRole() {
+      return userExists() 
+        ? firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role 
+        : "";
+    }
+
+    function isAdmin() {
+      return userExists() && getUserRole() == 'Admin';
+    }
+
+    function isFaculty() {
+      return userExists() && getUserRole() == 'Faculty';
+    }
+
+    function isStudent() {
+      return userExists() && getUserRole() == 'Student';
+    }
+
+    function isFacultyForCourse(courseId) {
+      if (!userExists() || !isFaculty()) return false;
+      let userData = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      return 'courseIds' in userData 
+        && userData.courseIds is list 
+        && courseId in userData.courseIds;
+    }
+
+    function isStudentInCourse(courseId) {
+      if (!userExists() || !isStudent()) return false;
+      if (!exists(/databases/(default)/documents/courses/$(courseId))) return false;
+      
+      let userData = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      let courseData = firestore.get(/databases/(default)/documents/courses/$(courseId)).data;
+      
+      return 'batchId' in userData 
+        && 'batchIds' in courseData 
+        && courseData.batchIds is list 
+        && userData.batchId in courseData.batchIds;
+    }
+
+    // File validation functions
+    function isValidFileSize(maxSize) {
+      return request.resource.size <= maxSize;
+    }
+
+    function isValidContentType(validTypes) {
+      return request.resource.contentType in validTypes;
+    }
+
+    function hasRequiredMetadata() {
+      return request.resource.metadata != null 
+        && request.resource.metadata.uploadedBy == request.auth.uid
+        && request.resource.metadata.uploadedAt is string;
+    }
+
+    // ===== Course Materials Path =====
+    match /course-materials/{courseId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if (isAdmin() || isFacultyForCourse(courseId)) 
+        && isValidFileSize(50 * 1024 * 1024)  // 50MB max
+        && isValidContentType([
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-powerpoint',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          'image/jpeg',
+          'image/png',
+          'image/gif'
+        ])
+        && hasRequiredMetadata();
+      allow delete: if (isAdmin() || isFacultyForCourse(courseId));
+    }
+
+    // ===== Assignment Resources Path =====
+    match /assignment-resources/{courseId}/{assignmentId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if (isAdmin() || isFacultyForCourse(courseId))
+        && isValidFileSize(50 * 1024 * 1024)  // 50MB max
+        && isValidContentType([
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-powerpoint',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          'image/jpeg',
+          'image/png',
+          'image/gif',
+          'application/zip',
+          'application/x-zip-compressed'
+        ])
+        && hasRequiredMetadata();
+      allow delete: if (isAdmin() || isFacultyForCourse(courseId));
+    }
+
+    // ===== Assignment Submissions Path =====
+    match /assignment-submissions/{courseId}/{assignmentId}/{studentId}/{fileName} {
+      allow read: if isAdmin() 
+        || isFacultyForCourse(courseId)
+        || (isStudent() && request.auth.uid == studentId);
+      allow write: if (isStudent() && request.auth.uid == studentId)
+        && isValidFileSize(25 * 1024 * 1024)  // 25MB max
+        && isValidContentType([
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/zip',
+          'application/x-zip-compressed',
+          'image/jpeg',
+          'image/png'
+        ])
+        && hasRequiredMetadata()
+        && request.resource.metadata.assignmentId == assignmentId
+        && request.resource.metadata.courseId == courseId;
+      allow delete: if (isAdmin() || (isStudent() && request.auth.uid == studentId));
+    }
+
+    // ===== Profile Pictures Path =====
+    match /profile-pictures/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if (isAdmin() || request.auth.uid == userId)
+        && isValidFileSize(5 * 1024 * 1024)  // 5MB max
+        && isValidContentType(['image/jpeg', 'image/png', 'image/gif'])
+        && hasRequiredMetadata();
+      allow delete: if (isAdmin() || request.auth.uid == userId);
+    }
+
+    // Deny access to undefined paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

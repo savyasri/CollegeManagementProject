@@ -1,0 +1,28 @@
+{
+  "name": "education-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "functions"
+  ],
+  "scripts": {
+    "start": "concurrently \"npm run start:frontend\" \"npm run start:emulators\"",
+    "start:frontend": "cd frontend && npm run serve",
+    "start:emulators": "firebase emulators:start",
+    "build": "cd frontend && npm run build",
+    "deploy": "firebase deploy",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:functions": "firebase deploy --only functions",
+    "lint": "npm run lint:frontend && npm run lint:functions",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:functions": "cd functions && npm run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "firebase-tools": "^12.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

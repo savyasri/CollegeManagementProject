@@ -1,0 +1,188 @@
+<div class="login-container">
+  <h1>Education Management System</h1>
+  
+  <form class="login-form" data-login-form id="loginForm">
+    <div class="form-group">
+      <label for="email" class="form-label">Email</label>
+      <input 
+        type="email" 
+        id="email" 
+        class="form-input" 
+        value="savyareddy250@gmail.com"
+        required 
+        placeholder="Enter your email">
+    </div>
+    
+    <div class="form-group">
+      <label for="password" class="form-label">Password</label>
+      <input 
+        type="password" 
+        id="password" 
+        class="form-input" 
+        required 
+        placeholder="Enter your password">
+    </div>
+    
+    <div class="error-message" id="errorMessage" style="display: none; color: red; margin-bottom: 10px;"></div>
+    
+    <button type="submit" class="btn btn-primary">Login</button>
+    
+    <div class="login-footer">
+      <a href="#" class="forgot-password" id="forgotPassword">Forgot Password?</a>
+    </div>
+  </form>
+</div>
+
+<style>
+.login-container {
+  max-width: 400px;
+  margin: 50px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.login-container h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #666;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-primary:hover {
+  background: var(--admin-secondary);
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.forgot-password {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.forgot-password:hover {
+  text-decoration: underline;
+}
+</style>
+
+<script>
+// Add this script to handle login form submission
+document.addEventListener('DOMContentLoaded', function() {
+  const loginForm = document.getElementById('loginForm');
+  const errorMessage = document.getElementById('errorMessage');
+  const forgotPassword = document.getElementById('forgotPassword');
+
+  loginForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    try {
+      const { auth } = await import('../js/firebase-config.js');
+      const { signInWithEmailAndPassword } = await import('https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js');
+      
+      // Show loading state
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Logging in...';
+      errorMessage.style.display = 'none';
+      
+      // Attempt to sign in
+      await signInWithEmailAndPassword(auth, email, password);
+      
+      // Login successful - router.js will handle the redirect
+      
+    } catch (error) {
+      console.error('Login error:', error);
+      errorMessage.textContent = getErrorMessage(error.code);
+      errorMessage.style.display = 'block';
+    } finally {
+      const submitBtn = loginForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Login';
+    }
+  });
+
+  forgotPassword.addEventListener('click', async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    
+    if (!email) {
+      errorMessage.textContent = 'Please enter your email address first';
+      errorMessage.style.display = 'block';
+      return;
+    }
+
+    try {
+      const { auth } = await import('../js/firebase-config.js');
+      const { sendPasswordResetEmail } = await import('https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js');
+      
+      await sendPasswordResetEmail(auth, email);
+      errorMessage.style.display = 'block';
+      errorMessage.style.color = 'green';
+      errorMessage.textContent = 'Password reset email sent! Please check your inbox.';
+    } catch (error) {
+      console.error('Password reset error:', error);
+      errorMessage.style.color = 'red';
+      errorMessage.textContent = getErrorMessage(error.code);
+      errorMessage.style.display = 'block';
+    }
+  });
+
+  function getErrorMessage(errorCode) {
+    switch (errorCode) {
+      case 'auth/invalid-email':
+        return 'Invalid email address';
+      case 'auth/user-disabled':
+        return 'This account has been disabled';
+      case 'auth/user-not-found':
+        return 'No account found with this email';
+      case 'auth/wrong-password':
+        return 'Incorrect password';
+      case 'auth/too-many-requests':
+        return 'Too many failed attempts. Please try again later';
+      default:
+        return 'An error occurred during login. Please try again';
+    }
+  }
+});
+</script>

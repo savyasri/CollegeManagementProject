@@ -1,0 +1,246 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===== Helper Functions =====
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return userExists() ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data : {};
+    }
+
+    function getUserRole() {
+      let data = getUserData();
+      return data != {} ? data.role : "";
+    }
+
+    function isAdmin() {
+      return userExists() && getUserRole() == 'Admin';
+    }
+
+    function isFaculty() {
+      return userExists() && getUserRole() == 'Faculty';
+    }
+
+    function isStudent() {
+      return userExists() && getUserRole() == 'Student';
+    }
+
+    function isFacultyForCourse(courseId) {
+      return isFaculty() && ('courseIds' in getUserData()) && courseId in getUserData().courseIds;
+    }
+
+    // ===== Users Collection =====
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && validateUserData();
+      allow update: if (isAdmin() || request.auth.uid == userId) && validateUserData();
+      allow delete: if isAdmin();
+
+      // Validate user data
+      function isValidRole(role) {
+        return role in ['Admin', 'Faculty', 'Student'];
+      }
+
+      function validateUserData() {
+        let data = request.resource.data;
+        return data.role is string 
+          && isValidRole(data.role)
+          && data.email is string
+          && data.name is string  // Changed from displayName to name
+          && (data.role == 'Student' ? data.batchId is string : true)
+          && (data.role == 'Faculty' ? data.courseIds is list : true);
+      }
+    }
+
+    // ===== Courses Collection =====
+    match /courses/{courseId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && validateCourseData();
+      allow delete: if isAdmin();
+
+      function validateCourseData() {
+        let data = request.resource.data;
+        return data.name is string
+          && data.description is string
+          && data.batchIds is list
+          && data.facultyId is string;
+      }
+    }
+
+    // ===== Batches Collection =====
+    match /batches/{batchId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && validateBatchData();
+      allow delete: if isAdmin();
+
+      function validateBatchData() {
+        let data = request.resource.data;
+        return data.name is string
+          && data.year is number
+          && data.courseIds is list;
+      }
+    }
+
+    // ===== Announcements Collection =====
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && validateAnnouncementData();
+      allow delete: if isAdmin();
+
+      function validateAnnouncementData() {
+        let data = request.resource.data;
+        return data.title is string
+          && data.content is string
+          && data.createdBy is string
+          && data.timestamp is timestamp  // Changed from createdAt to timestamp
+          && data.priority is string;  // Added priority, removed targetAudience
+      }
+    }
+
+    // ===== Attendance Records Collection =====
+    match /attendance_records/{recordId} {
+      allow read: if isAdmin() 
+        || (isFaculty() && isFacultyForCourse(resource.data.courseId))
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create: if (isAdmin() 
+        || (isFaculty() && isFacultyForCourse(request.resource.data.courseId))) 
+        && validateAttendanceData();
+      allow update: if (isAdmin() 
+        || (isFaculty() && isFacultyForCourse(resource.data.courseId))) 
+        && validateAttendanceData();
+      allow delete: if isAdmin();
+
+      function validateAttendanceData() {
+        let data = request.resource.data;
+        return data.studentId is string
+          && data.courseId is string
+          && data.sessionId is string  // Added sessionId
+          && data.timestamp is timestamp  // Added timestamp
+          && data.method in ['QR', 'manual']  // Added method
+          && data.status in ['present', 'absent']
+          && data.recordedBy is string;
+      }
+    }
+
+    // ===== Grades Collection =====
+    match /grades/{gradeId} {
+      allow read: if isAdmin() 
+        || (isFaculty() && isFacultyForCourse(resource.data.courseId))
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow create, update: if (isAdmin() 
+        || (isFaculty() && isFacultyForCourse(request.resource.data.courseId)))
+        && validateGradeData();
+      allow delete: if isAdmin();
+
+      function validateGradeData() {
+        let data = request.resource.data;
+        return data.studentId is string
+          && data.courseId is string
+          && (('assignmentId' in data && data.assignmentId is string) || ('examId' in data && data.examId is string))
+          && data.score is number
+          && data.maxScore is number
+          && data.score >= 0 && data.score <= data.maxScore
+          && data.type in ['assignment', 'exam']
+          && (!('weight' in data) || data.weight is number)  // Made weight optional
+          && data.gradedBy is string
+          && data.gradedAt is timestamp;
+      }
+    }
+
+    // ===== Assignments Collection =====
+    match /assignments/{assignmentId} {
+      allow read: if isAuthenticated();
+      allow create, update: if (isAdmin() 
+        || (isFaculty() && isFacultyForCourse(request.resource.data.courseId)))
+        && validateAssignmentData();
+      allow delete: if isAdmin() 
+        || (isFaculty() && isFacultyForCourse(resource.data.courseId));
+
+      function validateAssignmentData() {
+        let data = request.resource.data;
+        return data.title is string
+          && data.description is string
+          && data.courseId is string
+          && data.dueDate is timestamp
+          && data.maxScore is number  // Changed from totalPoints to maxScore
+          && data.resourceUrl is string  // Added resourceUrl
+          && data.createdBy is string;
+      }
+
+      // Submissions subcollection
+      match /submissions/{submissionId} {
+        allow read: if isAdmin() 
+          || (isFaculty() && isFacultyForCourse(get(/databases/$(database)/documents/assignments/$(assignmentId)).data.courseId))
+          || (isStudent() && resource.data.studentId == request.auth.uid);
+        allow create, update: if isStudent() 
+          && request.resource.data.studentId == request.auth.uid
+          && validateSubmissionData();
+        allow delete: if isAdmin();
+
+        function validateSubmissionData() {
+          let data = request.resource.data;
+          return data.studentId is string
+            && data.submittedAt is timestamp
+            && data.fileUrls is list;
+        }
+      }
+    }
+
+    // ===== Queries Collection =====
+    match /queries/{queryId} {
+      allow read: if isAdmin() 
+        || resource.data.studentId == request.auth.uid 
+        || (isFaculty() && resource.data.facultyId == request.auth.uid);
+      allow create: if isStudent() 
+        && request.resource.data.studentId == request.auth.uid
+        && validateQueryData();
+      allow update: if (isAdmin() 
+        || (isFaculty() && resource.data.facultyId == request.auth.uid)
+        || (isStudent() && resource.data.studentId == request.auth.uid))
+        && validateQueryData();
+      allow delete: if isAdmin();
+
+      function validateQueryData() {
+        let data = request.resource.data;
+        return data.studentId is string
+          && data.facultyId is string
+          && data.courseId is string
+          && data.subject is string
+          && data.content is string
+          && data.status in ['New', 'Resolved']  // Updated status values
+          && data.isRead is bool  // Added isRead field
+          && data.replies is list  // Added replies field
+          && data.createdAt is timestamp;
+      }
+    }
+
+    // ===== Grievances Collection =====
+    match /grievances/{grievanceId} {
+      allow read: if isAdmin();  // Changed to Admin-only reads
+      allow create: if isStudent() 
+        && request.resource.data.reporterId == request.auth.uid
+        && validateGrievanceData();
+      allow update: if isAdmin() && validateGrievanceData();
+      allow delete: if isAdmin();
+
+      function validateGrievanceData() {
+        let data = request.resource.data;
+        return data.reporterId is string
+          && data.subject is string
+          && data.description is string
+          && data.status in ['Pending', 'In Review', 'Resolved']
+          && data.createdAt is timestamp
+          && (!('resolution' in data) || data.resolution is string)
+          && (!('resolvedBy' in data) || data.resolvedBy is string)
+          && (!('resolvedAt' in data) || data.resolvedAt is timestamp);
+      }
+    }
+  }
+}

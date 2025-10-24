@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "your-firebase-project-id"
+  }
+}
+
+// IMPORTANT: Replace 'your-firebase-project-id' with your actual Firebase project ID
+// You can find your project ID in the Firebase Console or by running:
+// firebase projects:list
+//
+// To set up a new project:
+// 1. Run: firebase init
+// 2. Or run: firebase use --add
+// This will guide you through project selection or creation

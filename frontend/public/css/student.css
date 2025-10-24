@@ -1,0 +1,213 @@
+/* Student Portal Specific Styles */
+
+/* Theme Colors */
+:root {
+  --portal-primary: var(--student-primary);
+  --portal-secondary: var(--student-secondary);
+}
+
+/* Layout */
+.student-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.student-sidebar {
+  background-color: #1e293b;
+  color: white;
+  padding: var(--spacing-md);
+}
+
+.student-nav-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: #cbd5e1;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-xs);
+  transition: all 0.2s;
+}
+
+.student-nav-item:hover,
+.student-nav-item.active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* Dashboard */
+.student-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.metric-card {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.metric-card .value {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--portal-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.metric-card .label {
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+}
+
+/* Calendar */
+.calendar-container {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background-color: #e2e8f0;
+  border: 1px solid #e2e8f0;
+}
+
+.calendar-cell {
+  background-color: white;
+  padding: var(--spacing-sm);
+  min-height: 100px;
+}
+
+.calendar-cell.today {
+  background-color: #f0f9ff;
+}
+
+/* Attendance Log */
+.attendance-log {
+  background-color: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.attendance-log table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attendance-log th,
+.attendance-log td {
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+/* Grade Display */
+.grade-card {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.grade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.grade-list {
+  list-style: none;
+}
+
+.grade-item {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Grievance Form */
+.grievance-form {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Query Tracker */
+.query-tracker {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.query-status {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+}
+
+.status-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-resolved {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .student-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .student-sidebar {
+    position: fixed;
+    left: -250px;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: left 0.3s ease;
+  }
+
+  .student-sidebar.active {
+    left: 0;
+  }
+
+  .student-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-grid {
+    font-size: 0.875rem;
+  }
+
+  .calendar-cell {
+    min-height: 60px;
+  }
+}

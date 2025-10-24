@@ -1,0 +1,190 @@
+/* Faculty Portal Specific Styles */
+
+/* Theme Colors */
+:root {
+  --portal-primary: var(--faculty-primary);
+  --portal-secondary: var(--faculty-secondary);
+}
+
+/* Layout */
+.faculty-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.faculty-sidebar {
+  background-color: #1e293b;
+  color: white;
+  padding: var(--spacing-md);
+}
+
+.faculty-nav-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: #cbd5e1;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-xs);
+  transition: all 0.2s;
+}
+
+.faculty-nav-item:hover,
+.faculty-nav-item.active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* Course Selector */
+.course-selector {
+  background-color: white;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.course-selector select {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+}
+
+/* Attendance Interface */
+.attendance-container {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.attendance-tabs {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.attendance-tab {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.attendance-tab.active {
+  background-color: var(--portal-primary);
+  color: white;
+}
+
+.attendance-list {
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+}
+
+.attendance-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Gradebook */
+.gradebook-grid {
+  overflow-x: auto;
+}
+
+.gradebook-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.gradebook-table th,
+.gradebook-table td {
+  padding: var(--spacing-sm);
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.gradebook-table th {
+  background-color: #f1f5f9;
+  font-weight: 500;
+}
+
+/* Assignment Form */
+.assignment-form {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.assignment-form textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: var(--spacing-sm);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
+
+/* Resource Upload */
+.resource-upload {
+  background-color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-area {
+  border: 2px dashed #e2e8f0;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload-area:hover {
+  border-color: var(--portal-primary);
+}
+
+/* Query Inbox */
+.query-list {
+  background-color: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.query-item {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid #e2e8f0;
+  cursor: pointer;
+}
+
+.query-item:hover {
+  background-color: #f8fafc;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .faculty-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .faculty-sidebar {
+    position: fixed;
+    left: -250px;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: left 0.3s ease;
+  }
+
+  .faculty-sidebar.active {
+    left: 0;
+  }
+}

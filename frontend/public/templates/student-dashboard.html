@@ -1,0 +1,105 @@
+<div class="student-layout">
+  <!-- Sidebar -->
+  <aside class="student-sidebar">
+    <div class="student-sidebar-logo">
+      <h2>Student Portal</h2>
+    </div>
+    
+    <nav class="student-nav">
+      <a href="/student" class="student-nav-item active" data-nav-item="dashboard">
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <a href="/student/calendar" class="student-nav-item" data-nav-item="calendar">
+        <i class="fas fa-calendar-alt"></i>
+        Calendar
+      </a>
+      <a href="/student/attendance" class="student-nav-item" data-nav-item="attendance">
+        <i class="fas fa-clipboard-check"></i>
+        Attendance
+      </a>
+      <a href="/student/grades" class="student-nav-item" data-nav-item="grades">
+        <i class="fas fa-chart-line"></i>
+        Grades
+      </a>
+      <a href="/student/assignments" class="student-nav-item" data-nav-item="assignments">
+        <i class="fas fa-tasks"></i>
+        Assignments
+      </a>
+      <a href="/student/queries" class="student-nav-item" data-nav-item="queries">
+        <i class="fas fa-question-circle"></i>
+        Queries
+      </a>
+      <a href="/student/grievances" class="student-nav-item" data-nav-item="grievances">
+        <i class="fas fa-exclamation-circle"></i>
+        Grievances
+      </a>
+      <a href="/student/announcements" class="student-nav-item" data-nav-item="announcements">
+        <i class="fas fa-bullhorn"></i>
+        Announcements
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="student-main">
+    <header class="student-header">
+      <h1>Student Dashboard</h1>
+      <button class="btn btn-secondary" data-logout>Logout</button>
+    </header>
+
+    <div id="announcement-banner-container" class="announcement-banner-wrapper" data-announcement-container="true"></div>
+
+    <div id="student-content">
+      <!-- Student Metrics -->
+      <div class="student-metrics">
+        <div class="metric-card">
+          <div class="value" id="attendance-percentage">--</div>
+          <div class="label">Attendance</div>
+        </div>
+        
+        <div class="metric-card">
+          <div class="value" id="current-gpa">--</div>
+          <div class="label">Current GPA</div>
+        </div>
+        
+        <div class="metric-card">
+          <div class="value" id="pending-assignments">--</div>
+          <div class="label">Pending Assignments</div>
+        </div>
+        
+        <div class="metric-card">
+          <div class="value" id="upcoming-events">--</div>
+          <div class="label">Upcoming Events</div>
+        </div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <div class="schedule-card">
+        <h2>Today's Schedule</h2>
+        <div class="timeline" id="today-timeline">
+          Loading schedule...
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions grid">
+        <div class="action-card">
+          <h3>Mark Attendance</h3>
+          <button class="btn btn-primary" data-action="mark-attendance">Scan QR</button>
+        </div>
+        
+        <div class="action-card">
+          <h3>Submit Assignment</h3>
+          <button class="btn btn-primary" data-action="view-assignments">View</button>
+        </div>
+        
+        <div class="action-card">
+          <h3>Ask Query</h3>
+          <button class="btn btn-primary" data-action="new-query">Ask</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
